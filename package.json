@@ -1,0 +1,13 @@
+{
+  "name": "daftar-athar",
+  "version": "1.0.0",
+  "description": "دفتر أثر – دفتر ذكريات إلكتروني (Athar Memory Book)",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "test": "node scripts/build.mjs && node tests/app.test.mjs"
+  }
+}

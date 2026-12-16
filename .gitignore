@@ -1,0 +1,16 @@
+# ينبني تلقائياً
+dist/
+node_modules/
+
+# نسخك الاحتياطية فيها ذكرياتك: لا تنرفع أبداً
+*.athar
+
+# ملفات سرية
+.env
+.env.*
+
+# ملفات النظام
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
