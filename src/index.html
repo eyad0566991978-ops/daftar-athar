@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0906">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="دفتر أثر">
+<meta name="description" content="دفتر أثر: دفتر ذكريات إلكتروني محفوظ على جهازك فقط">
+<!-- المتصفح نفسه يمنع التطبيق من الاتصال بأي خادم غير موقعه -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>دفتر أثر</title>
+<!-- build:icon-head -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="splash"><!-- build:icon-splash --><b>دفتر أثر</b></div>
+
+<!-- القراءة: الكتاب وحده -->
+<main id="reader">
+  <div id="stage" tabindex="0" aria-label="الدفتر">
+    <canvas id="gl"></canvas>
+    <div id="hot"></div>
+  </div>
+  <button class="corner" id="toManage" aria-label="إدارة الصفحات" title="إدارة الصفحات"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  <div class="corner2">
+    <button id="zoomBtn" aria-label="تكبير الصفحة" title="تكبير الصفحة"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6M11 8.5v5M8.5 11h5"/></svg></button>
+    <button id="fullBtn" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <p id="hint"></p>
+  <nav id="nav">
+    <button id="prev">السابق</button>
+    <button id="where" title="انتقل إلى صفحة"></button>
+    <button id="next">التالي</button>
+  </nav>
+</main>
+
+<!-- لوحة إدارة الصفحات -->
+<section id="manage" hidden>
+  <header class="mhead">
+    <h1>إدارة الصفحات</h1>
+    <span id="mstate" role="status"></span>
+    <button class="btn solid" id="toBook">حفظ وفتح الدفتر</button>
+  </header>
+  <div class="mwrap">
+    <div class="madd">
+      <button class="btn solid big" id="addPages">إضافة صفحات</button>
+      <p id="sizeTip"></p>
+    </div>
+    <div id="grid"></div>
+    <h2>الغلاف</h2>
+    <div id="covers"></div>
+    <h2>إعدادات الدفتر</h2>
+    <div class="set">
+      <label for="setDir">اتجاه الدفتر</label>
+      <select id="setDir">
+        <option value="ar">عربي: من اليمين إلى اليسار</option>
+        <option value="ltr">إنجليزي: من اليسار إلى اليمين</option>
+      </select>
+      <label for="setRatio">مقاس الدفتر</label>
+      <select id="setRatio">
+        <option value="cover">مثل الغلاف الأمامي</option>
+        <option value="first">مثل أول صفحة</option>
+        <option value="0.70707">A4 / A5 طولي</option>
+        <option value="1">مربّع</option>
+        <option value="1.41429">A4 / A5 عرضي</option>
+      </select>
+      <label for="setPaper">لون الورق</label>
+      <input type="color" id="setPaper">
+      <small>لون الورق يظهر فقط خلف آخر ورقة، أو حول صفحة مقاسها مختلف عن مقاس الدفتر.</small>
+    </div>
+    <h2>النسخة الاحتياطية</h2>
+    <div class="row">
+      <button class="btn" id="exp">تصدير نسخة كاملة</button>
+      <button class="btn" id="imp">استرجاع نسخة</button>
+    </div>
+    <p class="note" id="usage"></p>
+  </div>
+</section>
+
+<!-- محرّر مكان الصور والفيديو -->
+<section id="editor" hidden>
+  <header class="mhead">
+    <h1 id="edTitle"></h1>
+    <button class="btn" id="edCancel">إلغاء</button>
+    <button class="btn solid" id="edSave">حفظ</button>
+  </header>
+  <div class="ed">
+    <div id="edStage"><div id="edPage"><img id="edImg" alt=""><div id="edBoxes"></div></div></div>
+    <aside id="edSide"></aside>
+  </div>
+</section>
+
+<!-- تكبير الصفحة بدقتها الأصلية -->
+<section id="viewer" hidden>
+  <div id="vwPan"><img id="vwImg" alt=""></div>
+  <div class="vwbar"><button class="btn" id="vwPrev">السابق</button><span id="vwNum"></span><button class="btn" id="vwNext">التالي</button><button class="btn solid" id="vwClose">إغلاق</button></div>
+</section>
+
+<dialog id="dlg"><form method="dialog"><p id="dlgMsg"></p><div id="dlgBody"></div><div class="row"><button class="btn solid" value="ok" id="dlgOk"></button><button class="btn" value="cancel" id="dlgNo">إلغاء</button></div></form></dialog>
+<div id="toast" role="status"><span></span><button hidden></button></div>
+<div id="busy" hidden><div><p id="busyMsg"></p><progress id="busyBar" max="1"></progress></div></div>
+<input type="file" id="pick" hidden>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/store.js"></script>
+<script src="js/book.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/manage.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/reader.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

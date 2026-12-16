@@ -1,0 +1,14 @@
+{
+  "name": "دفتر أثر",
+  "short_name": "دفتر أثر",
+  "description": "دفتر ذكريات إلكتروني محفوظ على جهازك فقط",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0906",
+  "theme_color": "#0b0906",
+  "icons": []
+}
